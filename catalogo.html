@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MI REINA COSMETICS — Catálogo Oficial</title>
+    <!-- Favicon en la pestaña del navegador y accesos directos en móvil -->
+    <link rel="icon" type="image/png" href="img/logomrc.png" />
+    <link rel="apple-touch-icon" href="img/logomrc.png" />
+
+    <!-- Vista previa al compartir el enlace por WhatsApp / Redes Sociales (Open Graph) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MI REINA COSMETICS — Catálogo Oficial" />
+    <meta property="og:description" content="Catálogo Oficial Multi-Sede & Pedidos Directos por WhatsApp. Equipos, Capilares, Uñas y Barbería." />
+    <meta property="og:image" content="img/logomrc.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="img/logomrc.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Oswald"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="css/mireina.css" />
+</head>
+<body class="antialiased selection:bg-[#f50b4c] selection:text-white flex flex-col min-h-screen">
+
+<!-- BARRA DE RETORNO RÁPIDO (SOLO APARECE SI EL ADMIN TIENE SESIÓN ACTIVA) -->
+<div id="adminSessionBar" class="hidden bg-[#09090d] text-slate-100 border-b border-rose-500/30 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between text-xs">
+            <span class="font-mono font-bold text-[#ff4d7e] flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#f50b4c] animate-pulse"></span>
+                Vista previa de Catálogo (Sesión de Administrador activa)
+            </span>
+        <a href="inventario.html" class="px-3 py-1 rounded-lg font-bold bg-[#f50b4c] text-white flex items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+            <span>Volver al Panel de Inventario</span>
+        </a>
+    </div>
+</div>
+
+<!-- HEADER PÚBLICO CON MONOGRAMA OFICIAL M/R -->
+<header class="sticky top-0 z-30 backdrop-blur-md bg-opacity-90 border-b border-white/30 transition-all" style="background-color: color-mix(in srgb, var(--bg-base) 88%, transparent);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+
+        <div class="flex items-center gap-3">
+            <img src="img/logomrc.png" alt="MI REINA COSMETICS" class="w-20 h-20 rounded-full" />
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 id="brandTitleDisplay" class="font-extrabold text-lg sm:text-xl tracking-tight leading-none">MI REINA COSMETICS</h1>
+                    <span id="activeSedeHeaderBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#09090d] text-[#ff4d7e] border border-[#f50b4c]/40 font-semibold">
+                            9 Sedes Caracas
+                        </span>
+                </div>
+                <p id="brandSubtitleDisplay" class="text-xs opacity-75 mt-0.5 hidden sm:block">Catálogo Oficial Multi-Sede &amp; Pedidos Directos por WhatsApp</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button onclick="catalogApp.toggleThemeModal(true)" class="neu-btn p-2.5 flex items-center justify-center" title="Personalizar colores de vista">
+                <i data-lucide="palette" class="w-4 h-4 text-accent"></i>
+            </button>
+
+            <button onclick="catalogApp.openSedeContactModal(null)" class="neu-btn-dark px-3.5 py-2.5 text-xs sm:text-sm font-semibold hidden md:flex items-center gap-2">
+                <i data-lucide="map-pin" class="w-4 h-4 text-[#f50b4c]"></i>
+                <span>Nuestras Sedes</span>
+            </button>
+
+            <button onclick="catalogApp.toggleOrderDrawer(true)" class="neu-btn-accent px-4 py-2.5 flex items-center gap-2.5 relative shadow-lg">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                <span class="text-xs sm:text-sm font-bold">Mi Pedido</span>
+                <span id="orderCountBadge" class="px-2 py-0.5 text-[11px] font-mono font-extrabold rounded-full bg-[#09090d] text-white">0</span>
+                <span id="headerCartTotalBadge" class="hidden sm:inline font-mono text-xs font-semibold opacity-95 border-l border-white/30 pl-2">$0.00</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- CONTENIDO PRINCIPAL DEL CATÁLOGO -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <section class="neu-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-accent font-bold flex items-center gap-1.5">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                        Selecciona tu Sede MI REINA COSMETICS más cercana
+                    </span>
+                <h2 id="catalogHeroTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">Catálogo de Productos - MI REINA COSMETICS</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="catalogApp.openSedeContactModal(null)" class="neu-btn-whatsapp px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+                        <path d="M12.031 2c-5.506 0-9.989 4.478-9.99 9.984a9.964 9.964 0 0 0 1.333 4.993L2 22l5.233-1.237a9.994 9.994 0 0 0 4.779 1.217h.004c5.505 0 9.988-4.478 9.989-9.984 0-2.669-1.037-5.176-2.922-7.062A9.935 9.935 0 0 0 12.031 2Zm5.829 14.12c-.246.693-1.432 1.326-1.988 1.411-.51.078-1.176.111-1.9-.118-.44-.14-1.004-.327-1.727-.639-3.038-1.311-5.021-4.369-5.173-4.571-.151-.202-1.234-1.641-1.234-3.131 0-1.49.781-2.222 1.058-2.525.277-.303.605-.379.806-.379.202 0 .403.002.579.011.186.009.435-.071.681.52.252.606.856 2.095.931 2.247.076.151.126.328.025.53-.101.202-.151.328-.303.505-.151.177-.318.395-.454.53-.151.151-.309.315-.133.618.177.303.784 1.294 1.684 2.096 1.157 1.031 2.132 1.351 2.435 1.502.303.151.479.126.655-.076.177-.202.756-.883.958-1.186.202-.303.403-.252.681-.151.277.101 1.764.832 2.066.984.303.151.504.227.579.353.076.126.076.732-.17 1.425Z"/>
+                    </svg>
+                    <span>Consulta vía WhatsApp</span>
+                </button>
+                <button onclick="catalogApp.shareCurrentCatalog()" class="neu-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2">
+                    <i data-lucide="share-2" class="w-4 h-4 text-accent"></i>
+                    <span class="hidden sm:inline">Compartir Catálogo</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="catalogSedeTabs" class="flex items-center gap-2.5 overflow-x-auto pb-1.5 pt-1"></div>
+        <div id="activeSedeInfoBar" class="hidden"></div>
+    </section>
+
+    <!-- Buscador y Filtros -->
+    <section class="space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-6 neu-inset px-4 py-3 flex items-center gap-3">
+                <i data-lucide="search" class="w-4 h-4 opacity-50 shrink-0"></i>
+                <input
+                        id="catalogSearchInput"
+                        type="text"
+                        oninput="catalogApp.handleFilterChange()"
+                        placeholder="Buscar por producto (ej. Plancha Babyliss, Kemei, Shampoo, SKU 423)..."
+                        class="bg-transparent w-full text-sm focus:outline-none placeholder:opacity-50"
+                />
+                <button id="clearSearchBtn" onclick="catalogApp.clearSearch()" class="hidden opacity-60 hover:opacity-100">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="lg:col-span-3">
+                <select id="catalogSortSelect" onchange="catalogApp.handleFilterChange()" class="neu-inset w-full px-3.5 py-3 text-xs sm:text-sm bg-transparent font-medium">
+                    <option value="available_first">Disponibles primero</option>
+                    <option value="sku_desc">Más recientes (SKU mayor)</option>
+                    <option value="price_asc">Precio: Menor a Mayor</option>
+                    <option value="price_desc">Precio: Mayor a Menor</option>
+                    <option value="name_asc">Nombre: A - Z</option>
+                </select>
+            </div>
+
+            <div class="lg:col-span-3 neu-inset p-1.5 flex items-center justify-between rounded-2xl">
+                <button onclick="catalogApp.setStockFilter('all')" id="stockFilterAll" class="flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold transition-all neu-btn-accent">Todos</button>
+                <button onclick="catalogApp.setStockFilter('available')" id="stockFilterAvailable" class="flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold transition-all opacity-70 hover:opacity-100">Disponible</button>
+                <button onclick="catalogApp.setStockFilter('out')" id="stockFilterOut" class="flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold transition-all opacity-70 hover:opacity-100">Agotado</button>
+            </div>
+        </div>
+
+        <div id="catalogCategoryPills" class="flex items-center gap-2 overflow-x-auto py-1.5"></div>
+    </section>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs opacity-75 px-1">
+        <span id="catalogCountLabel" class="font-semibold">Cargando catálogo...</span>
+        <span class="font-mono flex items-center gap-1.5">
+                <i data-lucide="images" class="w-3.5 h-3.5 text-accent"></i>
+                Toca cualquier producto para abrir su galería de fotos
+            </span>
+    </div>
+
+    <section id="catalogProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></section>
+
+    <div id="catalogLoadMoreContainer" class="hidden pt-4 pb-2 flex flex-col items-center justify-center gap-2">
+        <button onclick="catalogApp.loadMore()" class="neu-btn px-6 py-3 text-xs sm:text-sm font-bold flex items-center gap-2 text-accent">
+            <i data-lucide="chevrons-down" class="w-4 h-4"></i>
+            <span id="catalogLoadMoreLabel">Mostrar más productos</span>
+        </button>
+    </div>
+</main>
+
+<!-- MODAL GALERÍA MULTIFOTO -->
+<div id="productGalleryModal" onclick="if(event.target===this) catalogApp.closeGalleryModal()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="neu-card w-full max-w-4xl p-5 sm:p-7 animate-modal my-auto relative">
+        <button onclick="catalogApp.closeGalleryModal()" class="neu-btn w-10 h-10 flex items-center justify-center absolute top-4 right-4 z-10">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 space-y-3">
+                <div id="galleryMainZoomContainer" onclick="catalogApp.toggleGalleryZoom()" class="neu-inset aspect-square rounded-2xl relative flex items-center justify-center gallery-zoom-container overflow-hidden bg-white/40">
+                    <img id="galleryMainImage" src="" alt="Vista del Producto" class="w-full h-full object-contain transition-transform duration-300 select-none" />
+                    <button id="galleryPrevBtn" onclick="event.stopPropagation(); catalogApp.stepGalleryPhoto(-1)" class="neu-btn w-9 h-9 flex items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 opacity-90">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <button id="galleryNextBtn" onclick="event.stopPropagation(); catalogApp.stepGalleryPhoto(1)" class="neu-btn w-9 h-9 flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 opacity-90">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                    <span id="galleryPhotoCounter" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-[#09090d]/85 text-white absolute bottom-3 right-3">1 / 1</span>
+                </div>
+                <div id="galleryThumbnailsStrip" class="flex items-center gap-2.5 overflow-x-auto py-1"></div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col justify-between space-y-5">
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="gallerySkuBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#09090d] text-white">SKU: ---</span>
+                        <span id="galleryStockBadge" class="px-3 py-1 rounded-full text-xs font-bold">Disponible</span>
+                    </div>
+                    <span id="galleryCategoryLabel" class="text-xs font-mono uppercase tracking-wider text-accent font-bold block"></span>
+                    <h3 id="galleryTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug"></h3>
+
+                    <div class="neu-inset p-4 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] uppercase font-mono opacity-65 block">Precio Oficial</span>
+                            <span id="galleryPrice" class="text-2xl sm:text-3xl font-extrabold font-mono text-accent">$0.00</span>
+                        </div>
+                        <div id="galleryInstallmentsBadge" class="text-right"></div>
+                    </div>
+
+                    <p id="galleryDescription" class="text-xs sm:text-sm opacity-80 leading-relaxed"></p>
+
+                    <div class="space-y-1.5 pt-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider opacity-65 block">Sedes donde aplica este producto:</span>
+                        <div id="gallerySedesBadges" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-2 border-t border-slate-300/40">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-xs font-bold uppercase tracking-wider opacity-75">Cantidad a pedir:</span>
+                        <div class="neu-inset px-2 py-1 flex items-center gap-3 rounded-xl">
+                            <button onclick="catalogApp.adjustModalQty(-1)" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">-</button>
+                            <span id="galleryQtyValue" class="font-mono font-bold text-sm w-6 text-center">1</span>
+                            <button onclick="catalogApp.adjustModalQty(1)" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">+</button>
+                        </div>
+                    </div>
+
+                    <button id="galleryAddToCartBtn" onclick="catalogApp.addModalProductToOrder()" class="neu-btn-accent w-full py-3.5 px-4 text-sm font-bold flex items-center justify-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span>Añadir a Mi Pedido</span>
+                    </button>
+
+                    <button onclick="catalogApp.askProductDirectlyOnWhatsApp()" class="neu-btn-whatsapp w-full py-3 px-4 text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+                            <path d="M12.031 2c-5.506 0-9.989 4.478-9.99 9.984a9.964 9.964 0 0 0 1.333 4.993L2 22l5.233-1.237a9.994 9.994 0 0 0 4.779 1.217h.004c5.505 0 9.988-4.478 9.989-9.984 0-2.669-1.037-5.176-2.922-7.062A9.935 9.935 0 0 0 12.031 2Zm5.829 14.12c-.246.693-1.432 1.326-1.988 1.411-.51.078-1.176.111-1.9-.118-.44-.14-1.004-.327-1.727-.639-3.038-1.311-5.021-4.369-5.173-4.571-.151-.202-1.234-1.641-1.234-3.131 0-1.49.781-2.222 1.058-2.525.277-.303.605-.379.806-.379.202 0 .403.002.579.011.186.009.435-.071.681.52.252.606.856 2.095.931 2.247.076.151.126.328.025.53-.101.202-.151.328-.303.505-.151.177-.318.395-.454.53-.151.151-.309.315-.133.618.177.303.784 1.294 1.684 2.096 1.157 1.031 2.132 1.351 2.435 1.502.303.151.479.126.655-.076.177-.202.756-.883.958-1.186.202-.303.403-.252.681-.151.277.101 1.764.832 2.066.984.303.151.504.227.579.353.076.126.076.732-.17 1.425Z"/>
+                        </svg>
+                        <span>Consultar este Producto</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DRAWER LATERAL: MI PEDIDO -> WHATSAPP DE SEDE -->
+<div id="orderCartDrawerBackdrop" onclick="if(event.target===this) catalogApp.toggleOrderDrawer(false)" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+    <div class="neu-card w-full max-w-md h-full rounded-none sm:rounded-l-3xl p-5 sm:p-6 flex flex-col justify-between overflow-hidden animate-modal">
+        <div class="flex items-center justify-between border-b border-slate-300/40 pb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-[#09090d] text-[#f50b4c] flex items-center justify-center border border-[#f50b4c]/40">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-base sm:text-lg leading-none">Mi Lista de Pedido</h3>
+                    <p class="text-xs opacity-70 mt-1">Elige tu sede MI REINA y envía el pedido por WhatsApp</p>
+                </div>
+            </div>
+            <button onclick="catalogApp.toggleOrderDrawer(false)" class="neu-btn w-9 h-9 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <div id="orderCartItemsContainer" class="flex-1 overflow-y-auto py-4 space-y-3 pr-1"></div>
+
+        <div class="border-t border-slate-300/40 pt-4 space-y-3.5">
+            <div class="neu-inset p-3.5 rounded-2xl flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-mono uppercase opacity-70 block">Total Estimado del Pedido</span>
+                    <span id="orderDrawerItemsCount" class="text-xs opacity-75">0 artículos</span>
+                </div>
+                <span id="orderDrawerTotalUsd" class="text-xl sm:text-2xl font-extrabold font-mono text-accent">$0.00</span>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold uppercase tracking-wider opacity-80 flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-accent"></i>
+                    <span>¿A cuál Sede deseas enviar tu pedido?</span>
+                </label>
+                <select id="orderTargetSedeSelect" class="neu-inset w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-transparent"></select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="orderClientName" type="text" placeholder="Tu nombre (Ej. María Gómez)" class="neu-inset px-3.5 py-2.5 text-xs sm:text-sm" />
+                <input id="orderClientNote" type="text" placeholder="Nota (Retiro en sede / Delivery)" class="neu-inset px-3.5 py-2.5 text-xs sm:text-sm" />
+            </div>
+
+            <button onclick="catalogApp.sendOrderCartToWhatsApp()" class="neu-btn-whatsapp w-full py-3.5 px-4 text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+                    <path d="M12.031 2c-5.506 0-9.989 4.478-9.99 9.984a9.964 9.964 0 0 0 1.333 4.993L2 22l5.233-1.237a9.994 9.994 0 0 0 4.779 1.217h.004c5.505 0 9.988-4.478 9.989-9.984 0-2.669-1.037-5.176-2.922-7.062A9.935 9.935 0 0 0 12.031 2Zm5.829 14.12c-.246.693-1.432 1.326-1.988 1.411-.51.078-1.176.111-1.9-.118-.44-.14-1.004-.327-1.727-.639-3.038-1.311-5.021-4.369-5.173-4.571-.151-.202-1.234-1.641-1.234-3.131 0-1.49.781-2.222 1.058-2.525.277-.303.605-.379.806-.379.202 0 .403.002.579.011.186.009.435-.071.681.52.252.606.856 2.095.931 2.247.076.151.126.328.025.53-.101.202-.151.328-.303.505-.151.177-.318.395-.454.53-.151.151-.309.315-.133.618.177.303.784 1.294 1.684 2.096 1.157 1.031 2.132 1.351 2.435 1.502.303.151.479.126.655-.076.177-.202.756-.883.958-1.186.202-.303.403-.252.681-.151.277.101 1.764.832 2.066.984.303.151.504.227.579.353.076.126.076.732-.17 1.425Z"/>
+                </svg>
+                <span>Enviar Pedido</span>
+            </button>
+
+            <div class="flex items-center justify-between text-[11px] opacity-70 pt-0.5">
+                <button onclick="catalogApp.clearOrderCart()" class="hover:underline text-rose-600 font-semibold">Vaciar lista</button>
+                <span>La sede armará tu cuenta de inmediato</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DIRECTORIO DE LAS 9 SEDES -->
+<div id="sedeContactModal" onclick="if(event.target===this) catalogApp.closeSedeContactModal()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="neu-card w-full max-w-4xl p-5 sm:p-7 animate-modal space-y-4 my-auto">
+        <div class="flex items-center justify-between border-b border-slate-300/40 pb-3">
+            <div class="flex items-center gap-3">
+                <img src="img/logomrc.png" alt="MI REINA COSMETICS" class="w-20 h-20 rounded-full" />
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-accent font-bold">Atención Directa por Sucursal</span>
+                    <h3 class="text-lg sm:text-xl font-extrabold">Elige tu Sede MI REINA COSMETICS para escribir por WhatsApp</h3>
+                </div>
+            </div>
+            <button onclick="catalogApp.closeSedeContactModal()" class="neu-btn w-9 h-9 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <p id="sedeModalProductContext" class="hidden text-xs font-mono p-3 rounded-xl neu-inset"></p>
+        <div id="sedeContactList" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto pr-1"></div>
+    </div>
+</div>
+
+<!-- MODAL PERSONALIZADOR DE COLORES -->
+<div id="themeCustomizerModal" onclick="if(event.target===this) catalogApp.toggleThemeModal(false)" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="neu-card w-full max-w-md p-6 animate-modal space-y-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="font-extrabold text-lg">Paleta MI REINA COSMETICS</h3>
+                <p class="text-xs opacity-70">Personaliza la superficie neumórfica y el color de acento</p>
+            </div>
+            <button onclick="catalogApp.toggleThemeModal(false)" class="neu-btn w-9 h-9 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="catalogApp.setThemeSurface('rose')" class="neu-btn p-3 text-xs font-bold flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-[#f6eef1] border border-rose-400"></span><span>Rosa Cuarzo Reina</span>
+            </button>
+            <button onclick="catalogApp.setThemeSurface('pearl')" class="neu-btn p-3 text-xs font-bold flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-[#eef1f6] border border-slate-400"></span><span>Perla Minimal</span>
+            </button>
+            <button onclick="catalogApp.setThemeSurface('alabaster')" class="neu-btn p-3 text-xs font-bold flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-[#f4f1ea] border border-stone-400"></span><span>Alabastro Cálido</span>
+            </button>
+            <button onclick="catalogApp.setThemeSurface('obsidian')" class="neu-btn p-3 text-xs font-bold flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-[#121217] border border-[#f50b4c]"></span><span>Negro Reina Noche</span>
+            </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="catalogApp.setThemeAccent('#f50b4c')" class="w-9 h-9 rounded-xl bg-[#f50b4c] shadow-md"></button>
+            <button onclick="catalogApp.setThemeAccent('#e11d48')" class="w-9 h-9 rounded-xl bg-[#e11d48] shadow-md"></button>
+            <button onclick="catalogApp.setThemeAccent('#db2777')" class="w-9 h-9 rounded-xl bg-[#db2777] shadow-md"></button>
+            <button onclick="catalogApp.setThemeAccent('#0d9488')" class="w-9 h-9 rounded-xl bg-[#0d9488] shadow-md"></button>
+            <button onclick="catalogApp.setThemeAccent('#7c3aed')" class="w-9 h-9 rounded-xl bg-[#7c3aed] shadow-md"></button>
+            <input type="color" value="#f50b4c" onchange="catalogApp.setThemeAccent(this.value)" class="w-9 h-9 rounded-xl cursor-pointer border-0 bg-transparent" />
+        </div>
+    </div>
+</div>
+
+<div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+<footer class="mt-auto border-t border-white/20 py-6 px-4 text-xs opacity-75">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+            <span id="footerBrandText" class="font-extrabold text-accent">MI REINA COSMETICS</span>
+            <span>— 9 Sedes en Caracas • Catálogo Digital</span>
+            <a href="login.html" class="opacity-25 hover:opacity-80 transition-opacity ml-1 p-1" aria-label="Acceso administrativo">
+                <i data-lucide="lock" class="w-3 h-3"></i>
+            </a>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="catalogApp.toggleOrderDrawer(true)" class="hover:underline font-semibold flex items-center gap-1">
+                <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-accent"></i><span>Ver Mi Pedido</span>
+            </button>
+            <button onclick="catalogApp.openSedeContactModal(null)" class="hover:underline font-semibold flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-accent"></i><span>Ver las 9 Sedes</span>
+            </button>
+        </div>
+    </div>
+</footer>
+
+<script src="js/core.js"></script>
+<script src="js/catalogo.js"></script>
+</body>
+</html>

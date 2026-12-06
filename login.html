@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acceso Restringido — MI REINA COSMETICS</title>
+    <!-- Favicon en la pestaña del navegador y accesos directos en móvil -->
+    <link rel="icon" type="image/png" href="img/logomrc.png" />
+    <link rel="apple-touch-icon" href="img/logomrc.png" />
+
+    <!-- Vista previa al compartir el enlace por WhatsApp / Redes Sociales (Open Graph) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MI REINA COSMETICS — Catálogo Oficial" />
+    <meta property="og:description" content="Catálogo Oficial Multi-Sede & Pedidos Directos por WhatsApp. Equipos, Capilares, Uñas y Barbería." />
+    <meta property="og:image" content="img/logomrc.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="img/logomrc.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="css/mireina.css" />
+</head>
+<body class="antialiased flex items-center justify-center min-h-screen p-4">
+
+<div class="neu-card w-full max-w-md p-6 sm:p-8 animate-modal space-y-6">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3.5">
+            <img src="img/logomrc.png" alt="Logo MI REINA COSMETICS" class="w-20 h-20 rounded-full" />
+            <div>
+                <h1 class="font-extrabold text-lg sm:text-xl leading-tight">MI REINA COSMETICS</h1>
+                <p class="text-xs opacity-70">Panel Administrador</p>
+            </div>
+        </div>
+        <a href="catalogo.html" class="neu-btn p-2.5 text-xs font-semibold flex items-center gap-1" title="Volver al Catálogo Público">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+    </div>
+
+    <form id="loginForm" onsubmit="loginApp.handleSubmit(event)" class="space-y-4">
+        <div>
+            <label class="text-xs font-bold uppercase opacity-75 block mb-1.5">Usuario</label>
+            <input id="loginUsernameInput" type="text" required placeholder="admin" class="neu-inset w-full px-4 py-3 text-sm font-mono" />
+        </div>
+        <div>
+            <label class="text-xs font-bold uppercase opacity-75 block mb-1.5">Contraseña</label>
+            <input id="loginPasswordInput" type="password" required placeholder="••••" class="neu-inset w-full px-4 py-3 text-sm font-mono" />
+        </div>
+
+        <p id="loginErrorMsg" class="hidden text-xs text-rose-600 font-bold"></p>
+
+        <button id="loginSubmitBtn" type="submit" class="neu-btn-accent w-full py-3.5 text-sm font-bold flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Ingresar al Sistema de Inventario</span>
+        </button>
+    </form>
+
+    <div class="pt-2 border-t border-slate-300/30 flex items-center justify-between text-xs opacity-70">
+        <span>Acceso Restringido</span>
+        <a href="catalogo.html" class="hover:underline text-accent font-semibold">Ir al Catálogo Público</a>
+    </div>
+</div>
+
+<div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+<script src="js/core.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

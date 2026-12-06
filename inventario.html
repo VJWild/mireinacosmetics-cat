@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Administrador — MI REINA COSMETICS</title>
+    <!-- Favicon en la pestaña del navegador y accesos directos en móvil -->
+    <link rel="icon" type="image/png" href="img/logomrc.png" />
+    <link rel="apple-touch-icon" href="img/logomrc.png" />
+
+    <!-- Vista previa al compartir el enlace por WhatsApp / Redes Sociales (Open Graph) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MI REINA COSMETICS — Catálogo Oficial" />
+    <meta property="og:description" content="Catálogo Oficial Multi-Sede & Pedidos Directos por WhatsApp. Equipos, Capilares, Uñas y Barbería." />
+    <meta property="og:image" content="img/logomrc.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="img/logomrc.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+    <link rel="stylesheet" href="css/mireina.css" />
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+<!-- BARRA SUPERIOR DE ADMINISTRADOR -->
+<div class="bg-[#09090d] text-slate-100 border-b border-rose-500/30 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-3">
+            <img src="img/logomrc.png" alt="Logo MI REINA" class="w-20 h-20 rounded-full" />
+            <span class="px-2.5 py-1 rounded-full bg-[#f50b4c]/25 text-[#ff4d7e] font-mono font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#f50b4c] animate-pulse"></span>
+                INVENTARIO MI REINA COSMETICS
+            </span>
+            <span id="adminUserBadge" class="font-medium text-slate-300">Cargando sesión...</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="catalogo.html" target="_blank" class="px-3.5 py-1.5 rounded-xl font-semibold bg-zinc-800 hover:bg-zinc-700 text-slate-200 flex items-center gap-1.5 transition-all">
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#ff4d7e]"></i>
+                <span>Abrir Catálogo Público</span>
+            </a>
+            <button onclick="invApp.copyShareCatalogLink('ALL')" class="px-3.5 py-1.5 rounded-xl font-semibold bg-zinc-800 hover:bg-zinc-700 text-slate-200 flex items-center gap-1.5 transition-all">
+                <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Compartir Catálogo</span>
+            </button>
+            <button onclick="invApp.logout()" class="btn-logout-pro" title="Cerrar sesión de forma segura">
+                <span>Cerrar Sesión</span>
+                <i data-lucide="log-out" class="w-3.5 h-3.5 logout-icon"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7">
+    <!-- Encabezado y Acciones Rápidas -->
+    <section class="neu-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">PANEL DE INVENTARIOS</h1>
+            <p class="text-xs sm:text-sm opacity-75 mt-0.5">Gestiona tu inventario de manera manual o carga masivamente tu archivo</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="invApp.openProductModal()" class="neu-btn-accent px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Nuevo Producto</span>
+            </button>
+            <button onclick="invApp.switchTab('bulk')" class="neu-btn px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-accent"></i>
+                <span>Carga Masiva</span>
+            </button>
+            <button onclick="invApp.openSedeModal()" class="neu-btn px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2">
+                <i data-lucide="store" class="w-4 h-4 text-accent"></i>
+                <span>Nueva Sede</span>
+            </button>
+            <button onclick="invApp.openUserModal()" class="neu-btn px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4 text-accent"></i>
+                <span>Nuevo Usuario</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- KPIs -->
+    <section id="adminKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></section>
+
+    <!-- Navegación de Pestañas -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="neu-inset p-1.5 flex flex-wrap items-center gap-1.5 rounded-2xl">
+            <button id="tabBtnProducts" onclick="invApp.switchTab('products')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 neu-btn-accent">
+                <i data-lucide="package" class="w-4 h-4"></i>
+                <span>Productos (<span id="tabCountProducts">0</span>)</span>
+            </button>
+            <button id="tabBtnBulk" onclick="invApp.switchTab('bulk')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 opacity-75">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>Carga Masiva por Sede</span>
+            </button>
+            <button id="tabBtnSedes" onclick="invApp.switchTab('sedes')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 opacity-75">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+                <span>Sedes y Enlaces (<span id="tabCountSedes">0</span>)</span>
+            </button>
+            <button id="tabBtnUsers" onclick="invApp.switchTab('users')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 opacity-75">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Usuarios (<span id="tabCountUsers">0</span>)</span>
+            </button>
+            <button id="tabBtnSettings" onclick="invApp.switchTab('settings')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 opacity-75">
+                <i data-lucide="palette" class="w-4 h-4"></i>
+                <span>Colores y Marca</span>
+            </button>
+        </div>
+
+        <button onclick="invApp.exportExcel()" class="neu-btn px-3.5 py-2 text-xs font-bold flex items-center gap-2">
+            <i data-lucide="download" class="w-4 h-4 text-accent"></i>
+            <span>Exportar Inventario</span>
+        </button>
+    </div>
+
+    <!-- TAB 1: PRODUCTOS -->
+    <section id="sectionProducts" class="space-y-4">
+        <div class="neu-card p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div class="md:col-span-5 neu-inset px-3.5 py-2.5 flex items-center gap-2.5">
+                <i data-lucide="search" class="w-4 h-4 opacity-50"></i>
+                <input id="adminSearchInput" type="text" oninput="invApp.resetLimitAndRender()" placeholder="Buscar por nombre, SKU (ej. 423) o categoría..." class="bg-transparent w-full text-xs sm:text-sm focus:outline-none" />
+            </div>
+            <div class="md:col-span-3">
+                <select id="adminSedeFilter" onchange="invApp.resetLimitAndRender()" class="neu-inset w-full px-3.5 py-2.5 text-xs sm:text-sm bg-transparent font-semibold">
+                    <option value="all">Sede: Todas las Sedes</option>
+                </select>
+            </div>
+            <div class="md:col-span-2">
+                <select id="adminCategoryFilter" onchange="invApp.resetLimitAndRender()" class="neu-inset w-full px-3.5 py-2.5 text-xs sm:text-sm bg-transparent">
+                    <option value="all">Categoría: Todas</option>
+                </select>
+            </div>
+            <div class="md:col-span-2">
+                <select id="adminStatusFilter" onchange="invApp.resetLimitAndRender()" class="neu-inset w-full px-3.5 py-2.5 text-xs sm:text-sm bg-transparent">
+                    <option value="all">Estado: Todos</option>
+                    <option value="available">Disponibles (ON)</option>
+                    <option value="out">Agotados (OFF)</option>
+                </select>
+            </div>
+        </div>
+        <div id="adminProductsList" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 2: CARGA MASIVA EXCEL POR SEDE -->
+    <section id="sectionBulk" class="hidden space-y-6">
+        <div class="neu-card p-6 sm:p-8 space-y-6">
+            <div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono uppercase bg-accent-soft text-accent font-bold">Carga Independiente por Sucursal</span>
+                <h3 class="text-lg sm:text-xl font-extrabold mt-2">Subir Archivo de Inventario por Sede (`Excel`)</h3>
+                <p class="text-xs sm:text-sm opacity-75 mt-1">
+                    Elige primero la sede a la que pertenece el archivo Excel. El sistema mantendrá <strong>un solo producto único por SKU</strong> (mismo nombre, precio y fotos WebP) y activará la disponibilidad de esa sede en todos los productos que vengan con stock mayor a cero.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="neu-inset p-4 space-y-2">
+                    <label class="text-xs font-bold uppercase text-accent block">1. ¿A cuál Sede pertenece este archivo Excel?</label>
+                    <select id="bulkTargetSede" class="bg-transparent w-full text-xs sm:text-sm font-bold focus:outline-none">
+                        <option value="ALL">Todas las Sedes (Aplicar a las 9 Sedes)</option>
+                    </select>
+                </div>
+                <div class="neu-inset p-4 space-y-2">
+                    <label class="text-xs font-bold uppercase opacity-70 block">2. Modo de Sincronización en esa Sede</label>
+                    <select id="bulkSyncMode" class="bg-transparent w-full text-xs sm:text-sm font-semibold focus:outline-none">
+                        <option value="merge">Actualizar disponibilidad y precios por SKU en la sede elegida</option>
+                        <option value="replace">Reiniciar disponibilidad de la sede elegida según este Excel</option>
+                    </select>
+                </div>
+            </div>
+
+            <div onclick="document.getElementById('bulkFileInput').click()" class="neu-inset p-10 border-2 border-dashed border-slate-400/40 rounded-3xl text-center cursor-pointer hover:border-[#f50b4c] transition-all space-y-3">
+                <input id="bulkFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="invApp.handleExcelFile(event)" />
+                <div class="w-16 h-16 neu-card mx-auto flex items-center justify-center rounded-2xl text-accent">
+                    <i data-lucide="file-up" class="w-8 h-8"></i>
+                </div>
+                <p class="text-sm sm:text-base font-bold">Haz clic para seleccionar el <span class="text-accent font-mono">Excel de Inventario</span> de la Sede</p>
+            </div>
+
+            <div id="bulkPreviewContainer" class="hidden space-y-4">
+                <div class="neu-card p-4 flex flex-wrap items-center justify-between gap-4 border-l-4" style="border-left-color: var(--accent);">
+                    <div>
+                        <h4 id="bulkPreviewTitle" class="font-bold text-sm">Archivo listo para sincronizar</h4>
+                        <p id="bulkPreviewStats" class="text-xs font-mono opacity-75"></p>
+                    </div>
+                    <button id="btnConfirmBulk" onclick="invApp.confirmBulkSync()" class="neu-btn-accent px-5 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Sincronizar Inventario en la Sede</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: SEDES Y ENLACES COMPARTIBLES -->
+    <section id="sectionSedes" class="hidden space-y-4">
+        <div id="adminSedesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TAB 4: USUARIOS -->
+    <section id="sectionUsers" class="hidden space-y-4">
+        <div id="adminUsersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TAB 5: COLORES Y MARCA -->
+    <section id="sectionSettings" class="hidden">
+        <div class="neu-card p-6 max-w-2xl space-y-4">
+            <h3 class="text-lg font-extrabold">Identidad y Colores Personalizables</h3>
+            <div>
+                <label class="text-xs font-bold uppercase opacity-70 block mb-1">Nombre de la Marca</label>
+                <input id="setBrandName" type="text" class="neu-inset w-full px-4 py-2.5 text-sm font-bold" />
+            </div>
+            <div>
+                <label class="text-xs font-bold uppercase opacity-70 block mb-1">Subtítulo</label>
+                <input id="setBrandSubtitle" type="text" class="neu-inset w-full px-4 py-2.5 text-sm" />
+            </div>
+            <div>
+                <label class="text-xs font-bold uppercase opacity-70 block mb-1">Título Principal del Catálogo</label>
+                <input id="setHeroTitle" type="text" class="neu-inset w-full px-4 py-2.5 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-bold uppercase opacity-70 block mb-1">Superficie Neumórfica</label>
+                    <select id="setSurfacePreset" class="neu-inset w-full px-3.5 py-2.5 text-sm bg-transparent font-semibold">
+                        <option value="rose">Rosa Cuarzo Reina</option>
+                        <option value="pearl">Perla Minimal</option>
+                        <option value="alabaster">Alabastro Cálido</option>
+                        <option value="obsidian">Negro Reina Noche</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase opacity-70 block mb-1">Color de Acento</label>
+                    <input id="setAccentColor" type="color" value="#f50b4c" class="w-full h-11 rounded-xl cursor-pointer" />
+                </div>
+            </div>
+            <button onclick="invApp.saveBrandSettings()" class="neu-btn-accent px-6 py-3 text-xs sm:text-sm font-bold">Guardar Apariencia para Todos los Clientes</button>
+        </div>
+    </section>
+</main>
+
+<!-- MODAL PRODUCTO + MULTI-SEDE + SUBIDA FÍSICA DE FOTOS .WEBP -->
+<div id="productEditorModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="neu-card w-full max-w-3xl p-5 sm:p-7 animate-modal my-auto space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-300/40 pb-4">
+            <div>
+                <h3 id="productModalTitle" class="text-lg sm:text-xl font-extrabold">Producto</h3>
+                <p class="text-xs opacity-70">Configura su información, las sedes donde está disponible y sus fotos `.WEBP`.</p>
+            </div>
+            <button onclick="invApp.closeProductModal()" class="neu-btn w-9 h-9 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <form onsubmit="invApp.saveProduct(event)" class="space-y-4">
+            <input type="hidden" id="prodEditId" />
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div class="sm:col-span-8">
+                    <label class="text-xs font-bold uppercase opacity-75 block mb-1">Título del Producto *</label>
+                    <input id="prodEditName" type="text" required class="neu-inset w-full px-3.5 py-2.5 text-sm font-semibold" />
+                </div>
+                <div class="sm:col-span-4">
+                    <label class="text-xs font-bold uppercase opacity-75 block mb-1">SKU Único *</label>
+                    <input id="prodEditSku" type="text" required class="neu-inset w-full px-3.5 py-2.5 text-sm font-mono font-bold" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                <div class="sm:col-span-4">
+                    <label class="text-xs font-bold uppercase opacity-75 block mb-1">Precio (USD) *</label>
+                    <input id="prodEditPrice" type="number" step="0.01" min="0" required class="neu-inset w-full px-3.5 py-2.5 text-sm font-mono font-bold" />
+                </div>
+                <div class="sm:col-span-4">
+                    <label class="text-xs font-bold uppercase opacity-75 block mb-1">Categoría</label>
+                    <input id="prodEditCategory" type="text" class="neu-inset w-full px-3.5 py-2.5 text-sm" />
+                </div>
+                <div class="sm:col-span-4 neu-inset p-3 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase block">Estado Catálogo</span>
+                        <span id="prodModalSwitchLabel" class="text-xs font-mono font-bold text-emerald-600">Disponible</span>
+                    </div>
+                    <button type="button" id="prodModalSwitchBtn" onclick="invApp.toggleModalSwitch()" class="apple-switch is-on">
+                        <span class="apple-switch-knob"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selección de Sedes donde está disponible -->
+            <div class="neu-inset p-4 rounded-2xl space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="text-xs font-bold uppercase text-accent flex items-center gap-1.5">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                        <span>Sedes donde está disponible este producto:</span>
+                    </label>
+                    <div class="flex items-center gap-2 text-[11px]">
+                        <button type="button" onclick="invApp.setAllModalSedes(true)" class="neu-btn px-2.5 py-1 font-bold text-emerald-600">Marcar Todas</button>
+                        <button type="button" onclick="invApp.setAllModalSedes(false)" class="neu-btn px-2.5 py-1 font-bold text-rose-600">Ninguna</button>
+                    </div>
+                </div>
+                <div id="prodEditSedesCheckboxes" class="flex flex-wrap gap-2 pt-1"></div>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold uppercase opacity-75 block mb-1">Descripción</label>
+                <textarea id="prodEditDescription" rows="2" class="neu-inset w-full px-3.5 py-2.5 text-xs sm:text-sm"></textarea>
+            </div>
+
+            <div class="neu-inset p-4 rounded-2xl space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <label class="text-xs font-bold uppercase text-accent block">Galería de Fotos del Producto (.WEBP en Servidor)</label>
+                        <p class="text-[11px] opacity-70">Sube múltiples ángulos del producto en JPG, PNG o HEIC.</p>
+                    </div>
+                    <button type="button" onclick="document.getElementById('prodPhotoInput').click()" class="neu-btn px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 text-accent">
+                        <i data-lucide="image-plus" class="w-4 h-4"></i>
+                        <span>Subir Fotos (JPG/PNG/HEIC)</span>
+                    </button>
+                    <input id="prodPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="hidden" onchange="invApp.handleProductPhotosUpload(event)" />
+                </div>
+                <div id="webpUploadStatus" class="hidden text-xs font-mono px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 font-semibold"></div>
+                <div id="prodEditPhotosGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+                <button type="button" onclick="invApp.closeProductModal()" class="neu-btn px-4 py-2.5 text-xs font-semibold">Cancelar</button>
+                <button type="submit" class="neu-btn-accent px-6 py-2.5 text-xs font-bold">Guardar Producto</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL EDITAR SEDE -->
+<div id="sedeEditorModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="neu-card w-full max-w-lg p-6 animate-modal space-y-4">
+        <h3 class="font-extrabold text-lg">Configurar Sede y WhatsApp</h3>
+        <form onsubmit="invApp.saveSede(event)" class="space-y-3">
+            <input type="hidden" id="sedeEditId" />
+            <div class="grid grid-cols-2 gap-3">
+                <input id="sedeEditName" type="text" required placeholder="Nombre Sede (Ej. SABANA GRANDE)" class="neu-inset px-3.5 py-2.5 text-sm font-bold" />
+                <input id="sedeEditCity" type="text" required placeholder="Zona / Urbanización" class="neu-inset px-3.5 py-2.5 text-sm" />
+            </div>
+            <input id="sedeEditPhone" type="text" required placeholder="WhatsApp con código país (Ej. 584128226885)" class="neu-inset w-full px-3.5 py-2.5 text-sm font-mono font-bold" />
+            <input id="sedeEditAddress" type="text" required placeholder="Dirección exacta" class="neu-inset w-full px-3.5 py-2.5 text-sm" />
+            <input id="sedeEditReference" type="text" placeholder="Punto de referencia" class="neu-inset w-full px-3.5 py-2.5 text-sm" />
+            <input id="sedeEditHours" type="text" placeholder="Horario de atención" class="neu-inset w-full px-3.5 py-2.5 text-sm" />
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('sedeEditorModal').classList.add('hidden')" class="neu-btn px-4 py-2 text-xs font-semibold">Cancelar</button>
+                <button type="submit" class="neu-btn-accent px-5 py-2 text-xs font-bold">Guardar Sede</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL CREAR USUARIO -->
+<div id="userEditorModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="neu-card w-full max-w-md p-6 animate-modal space-y-4">
+        <h3 class="font-extrabold text-lg">Usuario Administrador</h3>
+        <form onsubmit="invApp.saveUser(event)" class="space-y-3">
+            <input type="hidden" id="userEditId" />
+            <input id="userEditFullName" type="text" required placeholder="Nombre Completo" class="neu-inset w-full px-3.5 py-2.5 text-sm" />
+            <input id="userEditUsername" type="text" required placeholder="Usuario de login" class="neu-inset w-full px-3.5 py-2.5 text-sm font-mono font-bold" />
+            <input id="userEditPassword" type="password" placeholder="Contraseña" class="neu-inset w-full px-3.5 py-2.5 text-sm font-mono" />
+            <select id="userEditRole" class="neu-inset w-full px-3.5 py-2.5 text-sm bg-transparent">
+                <option value="ALL">Super Administrador (Todas las Sedes)</option>
+            </select>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('userEditorModal').classList.add('hidden')" class="neu-btn px-4 py-2 text-xs font-semibold">Cancelar</button>
+                <button type="submit" class="neu-btn-accent px-5 py-2 text-xs font-bold">Guardar Usuario</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+<script src="js/core.js?v=2"></script>
+<script src="js/inventario.js?v=2"></script>
+</body>
+</html>
